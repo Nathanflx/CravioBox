@@ -71,6 +71,8 @@ model User {
   tantanganIkut TantanganUser[]
   pembelian     Pembelian[]
   ulasan        Ulasan[]
+  panduanDibuat Panduan[]      
+  sukaKarya     SukaKarya[]    
 }
 
 model Profil {
