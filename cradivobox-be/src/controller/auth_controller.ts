@@ -5,7 +5,7 @@ import prisma from "../lib/prisma";
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { username, email, password, role } = req.body;
+    const { username, email, password, role, adminSecret } = req.body;
 
     // Cek apakah username/email sudah ada
     const existingUser = await prisma.user.findFirst({
@@ -14,6 +14,23 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
     if (existingUser) {
       res.status(400).json({ status: false, message: "Username atau email sudah digunakan" });
+      return;
+    }
+
+    // Tentukan role
+    let finalRole = role || "anak";
+    if (adminSecret) {
+      if (adminSecret !== process.env.ADMIN_SECRET) {
+        res.status(403).json({ status: false, message: "Secret key admin tidak valid" });
+        return;
+      }
+      finalRole = "admin";
+    }
+
+    // Validasi role yang diizinkan (tanpa adminSecret)
+    const allowedRoles = ["anak", "guru", "orang_tua", "kreator"];
+    if (!adminSecret && role && !allowedRoles.includes(role)) {
+      res.status(400).json({ status: false, message: "Role tidak valid" });
       return;
     }
 
@@ -26,7 +43,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         username,
         email,
         password: hashedPassword,
-        role: role || "anak",
+        role: finalRole,
         profil: {
           create: {
             namaLengkap: username
@@ -47,6 +64,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       }
     });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ status: false, message: "Terjadi kesalahan server" });
   }
 };
@@ -93,6 +111,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       }
     });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ status: false, message: "Terjadi kesalahan server" });
   }
 };

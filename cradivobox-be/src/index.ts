@@ -3,6 +3,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 import authRoutes from "./router/auth_route";
 import userRoutes from "./router/user_route";
+import panduanRoutes from "./router/panduan_route";
+import kategoriRoutes from "./router/kategori_route";
+
 
 dotenv.config();
 
@@ -30,6 +33,9 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
+app.use("/api/panduan", panduanRoutes);
+app.use("/api/kategori", kategoriRoutes);
+
 
 app.use((req: Request, res: Response) => {
   res.status(404).json({
